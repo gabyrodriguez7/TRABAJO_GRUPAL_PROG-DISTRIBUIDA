@@ -1,0 +1,41 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: app-customers
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tarea_grupal_db
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  cloud:
+    consul:
+      host: ${SPRING_CLOUD_CONSUL_HOST:127.0.0.1}
+      port: ${SPRING_CLOUD_CONSUL_PORT:8500}
+      discovery:
+        prefer-ip-address: true
+        tags:
+          - "traefik.enable=true"
+          - "traefik.http.routers.router-app-customers.rule=PathPrefix(`/app-customers`)"
+          - "traefik.http.routers.router-app-customers.middlewares=middlewares-customers"
+          - "traefik.http.middlewares.middlewares-customers.stripprefix.prefixes=/app-customers"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "prometheus,health"
+      cors:
+        allowed-origins: "*"
+        allowed-methods: "*"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
